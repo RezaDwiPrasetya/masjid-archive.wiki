@@ -1,41 +1,60 @@
-# 01. Product Plan
+# 01. Product Plan (Revisi — Pivot Komprehensif)
 
-## Product Vision
-Arsip keuangan masjid yang selama ini hanya hidup di buku kas fisik, bisa diakses, dicari, dan diamankan secara digital — tanpa memaksa bendahara mengubah cara kerja pencatatan yang sudah berjalan.
+> **Catatan revisi:** Dokumen ini merevisi Product Plan versi awal (arsip visual sederhana) menjadi visi yang lebih komprehensif, berdasarkan arahan mentor setelah demo prototype MVP (Task 05). Perubahan filosofi utama: dari "jangan digitalkan pencatatan transaksi" menjadi "digitalkan dan olah data transaksi secara cerdas."
 
-## Product Goal
-Menyediakan tempat penyimpanan digital untuk salinan (foto/scan) laporan keuangan masjid, tersusun otomatis per periode, sehingga pengurus tidak perlu membongkar buku fisik untuk mencari arsip lama.
+## Product Vision (Baru)
 
-## Target User
-Bendahara DKM Masjid Al-Luqman — Bendahara 2 (Bapak Kosasih) sebagai pengguna utama, Bendahara 1 (Bapak Cecep) sebagai pengguna sekunder yang turut mengakses arsip.
+Mengubah arsip laporan keuangan masjid dari sekadar salinan visual pasif menjadi **platform manajemen keuangan masjid yang cerdas** — mampu membaca, mengekstrak, dan menganalisis data dari laporan yang diunggah (foto, PDF, Excel), sehingga pengurus tidak hanya menyimpan riwayat, tapi juga mendapatkan wawasan (tren, tracking donatur, visualisasi keuangan) tanpa perlu mencatat ulang data secara manual.
 
-## Problem
-Riwayat transaksi keuangan DKM hanya tersimpan di buku kas fisik yang terus menumpuk, menyulitkan pencarian laporan lama dan berisiko hilang/rusak (data loss).
+## Product Goal (Baru)
 
-## Value Proposition
-Bendahara tetap mencatat manual seperti biasa (tidak ada perubahan alur kerja inti), tapi setiap laporan mingguan yang sudah dicatat difoto dan diarsipkan secara digital — bisa dicari dan dilihat kapan saja oleh pengurus lain tanpa harus membuka buku fisik.
+1. **Tetap mempertahankan** kemudahan alur kerja bendahara yang sudah terbukti di MVP (foto/unggah laporan tanpa mengubah cara pencatatan manual sehari-hari)
+2. **Menambahkan lapisan kecerdasan**: sistem mengekstrak data mentah dari file yang diunggah (OCR untuk gambar, parsing untuk PDF/Excel), sehingga data laporan tidak lagi sekadar "gambar", tapi juga **data terstruktur** yang bisa diolah
+3. **Menyediakan wawasan**: tren pemasukan/pengeluaran dari waktu ke waktu, tracking kontribusi donatur, visualisasi (grafik/dashboard)
+4. **Mendukung banyak pengguna** dengan peran berbeda (bukan lagi 1 kredensial bersama), termasuk manajemen profil pengurus
+5. Menjaga potensi **skalabilitas & monetisasi** — desain data & arsitektur mempertimbangkan kemungkinan dipakai lebih dari satu masjid di masa depan (multi-tenant), meski belum jadi prioritas fase awal
 
-## Product Strategy
-- Tidak mendigitalkan pencatatan transaksi (tetap manual di buku) — fokus hanya pada pengarsipan salinan visual laporan
-- Otomatisasi pengelompokan arsip berdasarkan periode (tahun/bulan/minggu, mengikuti tanggal laporan mingguan tiap Jumat) agar pencarian cepat tanpa input manual per transaksi
+## Target User (Diperluas)
 
-## MVP Goal
-Membuktikan bahwa bendahara mau dan mampu memfoto & mengunggah laporan setelah mencatat manual, dan pengurus lain benar-benar terbantu saat mencari arsip lama lewat filter periode.
+- **Bendahara** (primary — sama seperti sebelumnya): kini juga mendapat manfaat dari wawasan otomatis (tren, ringkasan), bukan cuma tempat penyimpanan
+- **Pengurus DKM lain**: bisa melihat dashboard/tren tanpa harus menelusuri laporan satu-satu
+- **(Potensial, jangka panjang)** Donatur/jemaah: kemungkinan akses terbatas untuk transparansi (belum masuk scope dekat)
 
-## Out of Scope
-- Input transaksi terstruktur ke database (bukan aplikasi pembukuan)
-- Laporan otomatis/analitik keuangan
-- Multi-masjid / multi-tenant
+## Problem (Diperluas)
 
-## Success Metrics
-| Metric | Target |
-|---|---:|
-| Laporan mingguan berhasil diunggah per bulan | Sesuai jumlah laporan Jumat aktual DKM |
-| Waktu pencarian arsip lama | Berkurang dibanding cara manual di buku |
+Selain masalah awal (arsip fisik menumpuk, sulit dicari, berisiko hilang), ditemukan masalah lanjutan:
+- Data di dalam laporan (angka pemasukan/pengeluaran, nama donatur) **tidak bisa dianalisis** karena masih berupa gambar/scan, bukan data terstruktur
+- Pengurus tidak punya cara cepat melihat **tren** keuangan dari waktu ke waktu tanpa membuka & menjumlahkan laporan manual satu-satu
+- Sistem kredensial bersama (1 akun untuk semua) tidak mencerminkan struktur organisasi yang sebenarnya (ada peran berbeda: Bendahara 1, Bendahara 2, Pengurus lain)
 
-## Timeline
-| Milestone | Target Date | Status |
+## Value Proposition (Baru)
+
+Bendahara tetap bekerja seperti biasa (unggah foto/file laporan), tapi sistem sekarang **bekerja lebih keras di baliknya** — otomatis membaca angka dari laporan, menyimpannya sebagai data yang bisa dicari & dianalisis, dan menyajikan insight (tren, grafik, ringkasan donatur) yang sebelumnya harus dihitung manual atau tidak pernah dilakukan sama sekali.
+
+## Strategi Peluncuran (Bertahap — Baru)
+
+Mengingat besarnya lingkup baru ini, dikerjakan dalam fase, bukan sekaligus:
+
+| Fase | Fokus | Status |
 |---|---|---|
-| Prototype | Minggu ini | In Progress |
-| User Testing | Menyusul | Belum mulai |
-| MVP | Menyusul | Belum mulai |
+| **V1 (selesai)** | Arsip visual dasar: unggah foto, arsip per periode, cari, detail, auth sederhana | ✅ Selesai (Task 05) |
+| **V2** | Dukungan multi-format file per laporan (gambar, PDF, Excel); satu laporan bisa punya beberapa lampiran | Berikutnya |
+| **V3** | Ekstraksi data: OCR untuk gambar, parsing terstruktur untuk PDF/Excel → data mentah tersimpan di database | Menyusul |
+| **V4** | Financial intelligence: tren keuangan, tracking donatur, visualisasi/dashboard | Menyusul |
+| **V5** | Multi-user & manajemen peran: akun individual per pengurus, edit profil, role-based access | Menyusul |
+| **V6 (opsional, jangka panjang)** | Multi-tenant — mendukung lebih dari satu masjid, potensi monetisasi | Belum diprioritaskan |
+
+## Out of Scope (Direvisi)
+
+- ~~Input transaksi terstruktur ke database~~ → **DIHAPUS**, ini sekarang justru jadi tujuan utama (via OCR/parsing)
+- ~~Laporan otomatis/analitik keuangan~~ → **DIHAPUS**, ini sekarang V4
+- Multi-masjid / multi-tenant → **tetap out of scope untuk fase dekat**, dipertimbangkan di V6
+- Integrasi pembayaran online / donasi digital langsung → belum masuk scope manapun saat ini
+
+## Success Metrics (Ditambahkan)
+
+| Metric | Target |
+|---|---|
+| Akurasi ekstraksi data OCR/parsing | Dievaluasi di V3, target awal: cukup akurat untuk angka besar, koreksi manual tetap dimungkinkan |
+| Adopsi fitur dashboard/tren oleh pengurus | Dievaluasi di V4 lewat user testing |
+| Waktu pengurus mendapat insight keuangan | Berkurang signifikan dibanding menghitung manual |
