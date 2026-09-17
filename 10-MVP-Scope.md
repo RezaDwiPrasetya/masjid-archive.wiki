@@ -1,29 +1,49 @@
-# 10. MVP Scope
+# 10. MVP Scope (Revisi — V2: Multi-Format Upload)
 
-## MVP Objective
-Membuktikan bahwa bendahara mau dan mampu mengarsipkan laporan mingguan lewat foto + tanggal, dan pengurus lain benar-benar terbantu mencari arsip lama lewat filter periode — dibanding cara manual buka buku fisik.
+> **Catatan revisi:** Dokumen ini menambahkan scope V2 di atas V1 (arsip visual dasar) yang sudah selesai. V2 fokus HANYA pada kemampuan menerima & menyimpan banyak jenis file per laporan — BELUM termasuk ekstraksi data (itu V3).
 
-## Must Have
-- Unggah laporan (foto + tanggal)
-- Arsip tersusun otomatis per Tahun > Bulan > Minggu
-- Pencarian dengan filter Tahun/Bulan
-- Halaman konfirmasi setelah upload berhasil
+## V1 — Selesai (Referensi)
 
-## Should Have
-- Halaman detail laporan (foto ukuran penuh + unduh)
+Unggah foto tunggal per laporan, arsip per periode, cari, detail, auth sederhana. (Lihat versi asli dokumen ini untuk detail lengkap.)
 
-## Could Have
-- Fitur bagikan tautan laporan ke pengurus lain
+## V2 — Scope Baru: Multi-Format Upload
 
-## Not Now
-- Input transaksi terstruktur ke database
-- Laporan/analitik keuangan otomatis
-- Multi-masjid / multi-tenant
-- Autentikasi multi-role yang kompleks
+### MVP Objective (V2)
 
-## MVP Core Flow
-Bendahara mengunggah foto laporan mingguan beserta tanggalnya → sistem otomatis mengelompokkan ke periode yang sesuai → pengurus lain mencari/memfilter arsip → menemukan dan melihat laporan yang dicari.
+Membuktikan bahwa satu laporan mingguan bisa memiliki lebih dari satu lampiran file, dengan tipe file yang lebih beragam (gambar, PDF, Excel) — sebagai fondasi sebelum data di dalamnya bisa diekstrak (V3).
 
-## MVP Success Criteria
-- [ ] Bendahara berhasil mengunggah minimal satu laporan mingguan tanpa bantuan
-- [ ] Pengurus lain berhasil menemukan laporan tertentu lewat pencarian/filter tanpa bertanya ke bendahara
+### Must Have (V2)
+
+- Form Unggah mendukung **multi-file selection** (pilih beberapa file sekaligus, bukan cuma 1)
+- Mendukung tipe file: **gambar** (jpg/png — sudah ada di V1), **PDF**, **Excel** (.xlsx)
+- Validasi tipe file & ukuran maksimum per file (berbeda per tipe — PDF/Excel wajar lebih besar dari foto)
+- Halaman Detail Laporan menampilkan **daftar semua lampiran** (bukan cuma 1 foto), dengan preview berbeda per tipe:
+  - Gambar → preview langsung
+  - PDF → ikon PDF + nama file + tombol buka/unduh
+  - Excel → ikon Excel + nama file + tombol unduh
+- Tombol **hapus lampiran individual** dari sebuah laporan (sebelum submit final — belum termasuk edit setelah tersimpan)
+
+### Should Have (V2)
+
+- Reorder/urutan tampilan lampiran (misal: tarik-lepas urutan file)
+- Indikator progres upload per file saat multi-file sedang diunggah
+
+### Could Have (V2)
+
+- Preview thumbnail untuk halaman pertama PDF (bukan cuma ikon generik)
+
+### Not Now (tetap di luar scope V2 — ini scope V3+)
+
+- **Ekstraksi data dari file** (OCR/parsing) — ini scope V3, V2 hanya menyimpan file mentah
+- Analitik/tren/dashboard — scope V4
+- Multi-user/role — scope V5
+
+### MVP Core Flow (V2)
+
+Bendahara membuka form Unggah → memilih beberapa file sekaligus (kombinasi gambar/PDF/Excel) → mengisi tanggal laporan → submit → seluruh file tersimpan sebagai lampiran-lampiran yang terhubung ke satu laporan → pengurus lain membuka Detail Laporan dan melihat semua lampiran itu, bisa membuka/mengunduh masing-masing.
+
+### MVP Success Criteria (V2)
+
+- [ ] Bendahara berhasil mengunggah 1 laporan dengan kombinasi minimal 2 tipe file berbeda (misal: 1 foto + 1 PDF) dalam sekali submit
+- [ ] Semua lampiran tersimpan dan bisa diakses kembali dari halaman Detail Laporan
+- [ ] Validasi menolak tipe file yang tidak didukung (misal .docx, .zip) dengan pesan error yang jelas
