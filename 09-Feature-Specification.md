@@ -1,114 +1,93 @@
-# 09. Feature Specification
+# 09. Feature Specification (Tambahan — V2: Multi-Format Upload)
 
-## Feature List
+## Feature List (Tambahan V2)
 
 | ID | Feature | Priority | Status |
 |---|---|---|---|
-| F-001 | Unggah Laporan | Must | Planned |
-| F-002 | Arsip Laporan (browse per periode) | Must | Planned |
-| F-003 | Cari Arsip | Must | Planned |
-| F-004 | Detail Laporan | Should | Planned |
+| F-005 | Multi-File Upload per Laporan | Must | Planned |
+| F-006 | Tampilan Multi-Lampiran di Detail Laporan | Must | Planned |
+| F-007 | Validasi Tipe & Ukuran File per Jenis | Must | Planned |
+| F-008 | Hapus Lampiran Sebelum Submit | Should | Planned |
 
 ## Feature Details
 
-### F-001 — Unggah Laporan
+### F-005 — Multi-File Upload per Laporan
 
-**Objective:**
-Memungkinkan bendahara mengarsipkan foto laporan mingguan dengan cepat.
+**Objective:** Memungkinkan bendahara melampirkan lebih dari satu file (kombinasi gambar/PDF/Excel) dalam satu laporan mingguan.
 
-**User:**
-Bendahara DKM
+**User:** Bendahara DKM
 
-**Input:**
-Foto laporan + tanggal laporan (Jumat)
+**Input:** Beberapa file sekaligus (dipilih lewat file picker multi-select atau drag-drop beberapa file), tanggal laporan, pengunggah
 
 **Process:**
-Sistem menyimpan foto, mencatat tanggal, dan menentukan tahun/bulan/minggu arsip secara otomatis dari tanggal tersebut.
+- Setiap file yang dipilih ditampilkan sebagai preview/list sebelum submit (agar bendahara bisa cek dulu)
+- Saat submit, setiap file diunggah ke Supabase Storage secara individual
+- Untuk setiap file yang berhasil, satu record `Attachment` dibuat, semuanya terhubung ke satu `Report` yang sama
 
-**Output:**
-Laporan tersimpan dan langsung muncul di halaman Arsip sesuai periodenya.
+**Output:** Satu laporan dengan banyak lampiran, semua tersimpan dan terhubung dengan benar
 
 **Business Rules:**
-- Foto dan tanggal wajib diisi sebelum bisa disimpan
+- Minimal 1 file wajib ada (laporan tidak boleh kosong)
+- Tidak ada batas maksimum jumlah file per laporan di V2 (bisa ditambah pembatasan nanti jika diperlukan)
 
 **Acceptance Criteria:**
-- [ ] Upload berhasil menampilkan halaman konfirmasi
-- [ ] Laporan baru langsung terlihat di Arsip
+- [ ] Bisa memilih 3+ file sekaligus dalam satu form
+- [ ] Bisa kombinasi tipe file berbeda dalam satu submit
+- [ ] Semua file yang dipilih berhasil tersimpan sebagai lampiran terpisah, bukan tertimpa satu sama lain
 
 ---
 
-### F-002 — Arsip Laporan
+### F-006 — Tampilan Multi-Lampiran di Detail Laporan
 
-**Objective:**
-Menampilkan seluruh laporan tersusun rapi berdasarkan periode agar mudah ditelusuri.
+**Objective:** Menampilkan seluruh lampiran sebuah laporan dengan cara yang sesuai tipe filenya masing-masing.
 
-**User:**
-Pengurus DKM
+**User:** Pengurus DKM
 
-**Input:**
-Tidak ada input khusus — sistem menampilkan data yang sudah tersimpan.
+**Input:** Laporan yang dipilih dari Arsip/Cari
 
-**Process:**
-Sistem mengelompokkan laporan berdasarkan Tahun > Bulan > Minggu, ditampilkan dalam bentuk accordion yang bisa dibuka/tutup.
+**Process:** Sistem mengambil semua `Attachment` yang terhubung ke `Report` tersebut, merender preview berbeda tergantung `fileType`
 
 **Output:**
-Daftar laporan per periode, siap diklik untuk melihat detail.
+- Gambar → ditampilkan sebagai foto (bisa diperbesar)
+- PDF → kartu dengan ikon PDF, nama file asli, tombol "Buka" (tab baru) dan "Unduh"
+- Excel → kartu dengan ikon Excel, nama file asli, tombol "Unduh" (tidak ada preview langsung di V2)
 
 **Business Rules:**
-- Pengelompokan mengikuti tanggal laporan, bukan tanggal unggah
+- Urutan tampilan default: berdasarkan `uploadedAt` (yang diunggah duluan tampil duluan), kecuali fitur reorder (Should Have) diimplementasi
 
 **Acceptance Criteria:**
-- [ ] Struktur accordion Tahun > Bulan tampil dengan benar
-- [ ] Jumlah laporan per bulan ditampilkan
+- [ ] Semua lampiran dari satu laporan tampil, tidak ada yang hilang/tertimpa
+- [ ] Preview/ikon sesuai dengan tipe file masing-masing
+- [ ] Tombol unduh berfungsi untuk semua tipe file
 
 ---
 
-### F-003 — Cari Arsip
+### F-007 — Validasi Tipe & Ukuran File per Jenis
 
-**Objective:**
-Membantu pengguna menemukan laporan tertentu dengan cepat tanpa harus membuka semua accordion.
+**Objective:** Mencegah file yang tidak didukung atau terlalu besar merusak sistem atau membengkakkan storage.
 
-**User:**
-Pengurus DKM
-
-**Input:**
-Kata kunci pencarian, filter Tahun, filter Bulan
-
-**Process:**
-Sistem menyaring daftar laporan berdasarkan kombinasi kata kunci dan filter yang dipilih.
-
-**Output:**
-Daftar laporan yang cocok, ditampilkan dalam bentuk grid card.
+**User:** Sistem (validasi otomatis)
 
 **Business Rules:**
-- Filter Tahun/Bulan bisa dikombinasikan dengan pencarian kata kunci
+| Tipe File | Ekstensi Diterima | Ukuran Maksimum (usulan, bisa disesuaikan) |
+|---|---|---|
+| Gambar | .jpg, .jpeg, .png | 5 MB (sesuai V1) |
+| PDF | .pdf | 10 MB |
+| Excel | .xlsx, .xls | 5 MB |
 
 **Acceptance Criteria:**
-- [ ] Hasil pencarian ter-update sesuai filter yang dipilih
-- [ ] Pesan "tidak ditemukan" muncul jika hasil kosong
+- [ ] File dengan ekstensi di luar daftar ditolak dengan pesan jelas ("Tipe file tidak didukung")
+- [ ] File yang melebihi ukuran maksimum ditolak dengan pesan jelas menyebutkan batas ukurannya
 
 ---
 
-### F-004 — Detail Laporan
+### F-008 — Hapus Lampiran Sebelum Submit
 
-**Objective:**
-Menampilkan isi laporan secara jelas dan memungkinkan pengguna mengunduh atau membagikannya.
+**Objective:** Memberi kesempatan bendahara membatalkan salah satu file yang sudah dipilih sebelum submit final, tanpa perlu mengulang seluruh form.
 
-**User:**
-Pengurus DKM
+**User:** Bendahara DKM
 
-**Input:**
-Laporan yang dipilih dari Arsip atau hasil pencarian
-
-**Process:**
-Sistem menampilkan foto laporan ukuran penuh beserta metadata (tanggal, ukuran file).
-
-**Output:**
-Tampilan detail laporan, tombol unduh dan bagikan.
-
-**Business Rules:**
-- Tombol bagikan menghasilkan tautan yang bisa diakses pengurus lain
+**Process:** Di daftar preview file yang sudah dipilih (sebelum submit), setiap item punya tombol "hapus" kecil
 
 **Acceptance Criteria:**
-- [ ] Foto tampil jelas dalam resolusi penuh
-- [ ] Tombol unduh berfungsi
+- [ ] Klik hapus pada satu file menghilangkannya dari daftar, tanpa mempengaruhi file lain yang sudah dipilih
