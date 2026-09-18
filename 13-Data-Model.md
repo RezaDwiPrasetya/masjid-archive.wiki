@@ -1,37 +1,34 @@
-# 13. Data Model (Revisi — Pivot Komprehensif)
-
-> **Catatan revisi:** Menambahkan entity baru untuk mendukung visi V2-V5 (multi-format file, ekstraksi data, tracking donatur, multi-user). Entity `User` dan `Report` yang sudah ada di V1 tetap dipertahankan strukturnya sebisa mungkin, dengan penyesuaian relasi.
+# 13. Data Model
 
 ## Entities
 
-### User (Pengurus DKM) — Direvisi untuk V5
+### User (Pengurus DKM)
 
 | Field | Type | Required | Catatan |
 |---|---|---|---|
 | id | identifier | Yes | |
 | name | text | Yes | |
 | role | text (Bendahara 1 / Bendahara 2 / Pengurus / Admin) | Yes | |
-| **username** | text, unique | Yes (baru) | Untuk login individual (V5) |
-| **passwordHash** | text | Yes (baru) | Password di-hash, bukan plain text |
-| **email** | text, unique | Optional (baru) | Untuk reset password/notifikasi |
-| **isActive** | boolean, default true | Yes (baru) | Bendahara bisa berganti orang — akun lama dinonaktifkan, bukan dihapus (jaga riwayat siapa yang unggah apa) |
+| username | text, unique | Direncanakan (V5) | Untuk login individual |
+| passwordHash | text | Direncanakan (V5) | Password di-hash |
+| email | text, unique | Optional (V5) | Untuk reset password/notifikasi |
+| isActive | boolean, default true | Direncanakan (V5) | Bendahara bisa berganti orang — akun lama dinonaktifkan, bukan dihapus |
 
-*(Field `username`/`passwordHash`/`email`/`isActive` baru dipakai mulai V5 — di V2-V4 masih boleh pakai auth sederhana yang sudah ada)*
-
-### Report (Laporan Mingguan) — Direvisi untuk V2
+### Report (Laporan Mingguan)
 
 | Field | Type | Required | Catatan |
 |---|---|---|---|
 | id | identifier | Yes | |
-| reportDate | date | Yes | Tetap sama seperti V1 |
-| year / month / weekOfMonth | number (auto) | Yes | Tetap sama seperti V1 |
-| uploadedAt | timestamp | Yes | Tetap sama seperti V1 |
-| uploadedById | reference ke User | Yes | Tetap sama seperti V1 |
-| ~~photoUrl~~ | ~~file/image~~ | — | **DIHAPUS dari Report**, dipindah ke entity `Attachment` baru (satu Report kini bisa punya banyak Attachment) |
+| reportDate | date (tanggal Jumat laporan) | Yes | |
+| year / month / weekOfMonth | number (diturunkan otomatis dari reportDate) | Yes | |
+| uploadedAt | timestamp | Yes | |
+| uploadedById | reference ke User | Yes | |
 
-### Attachment (Lampiran File) — BARU untuk V2
+> **Perubahan dari V1:** field `photoUrl` dihapus dari `Report` — sebuah laporan kini bisa memiliki banyak file lewat entity `Attachment` di bawah, bukan satu foto tunggal.
 
-Satu `Report` kini bisa memiliki banyak `Attachment` (gambar, PDF, atau Excel).
+### Attachment (Lampiran File) — V2
+
+Satu `Report` memiliki banyak `Attachment` (gambar, PDF, atau Excel).
 
 | Field | Type | Required | Catatan |
 |---|---|---|---|
@@ -40,41 +37,41 @@ Satu `Report` kini bisa memiliki banyak `Attachment` (gambar, PDF, atau Excel).
 | fileUrl | text | Yes | URL publik dari Supabase Storage |
 | fileType | enum (image / pdf / excel) | Yes | Menentukan cara ekstraksi data di V3 |
 | originalFileName | text | Yes | Nama file asli saat diunggah |
-| fileSizeBytes | number | Yes | Untuk validasi ukuran maksimum |
-| extractionStatus | enum (pending / processing / done / failed) | Yes (baru, untuk V3) | Status proses OCR/parsing |
+| fileSizeBytes | number | Yes | |
+| extractionStatus | enum (pending / processing / done / failed) | Direncanakan (V3) | Status proses OCR/parsing |
 | uploadedAt | timestamp | Yes | |
 
-### Transaction (Data Transaksi Mentah) — BARU untuk V3
+### Transaction (Data Transaksi Mentah) — Direncanakan V3
 
-Hasil ekstraksi OCR (dari gambar) atau parsing (dari PDF/Excel) — data mentah yang bisa dianalisis di V4.
+Hasil ekstraksi dari OCR/vision-LLM (gambar) atau parsing (PDF/Excel).
 
 | Field | Type | Required | Catatan |
 |---|---|---|---|
 | id | identifier | Yes | |
-| attachmentId | reference ke Attachment | Yes | Transaksi ini diekstrak dari lampiran mana |
-| reportId | reference ke Report | Yes | Denormalisasi, mempermudah query tren per periode tanpa join berlapis |
+| attachmentId | reference ke Attachment | Yes | |
+| reportId | reference ke Report | Yes | Denormalisasi untuk mempermudah query tren per periode |
 | type | enum (pemasukan / pengeluaran) | Yes | |
-| amount | decimal | Yes | Nominal |
-| description | text | Optional | Keterangan transaksi, hasil OCR/parsing (bisa berantakan, perlu ditinjau) |
-| transactionDate | date | Optional | Tanggal transaksi jika berhasil diekstrak (bisa beda dari reportDate) |
-| donorId | reference ke Donor | Optional | Diisi jika transaksi teridentifikasi sebagai donasi dari donatur tertentu |
-| isVerified | boolean, default false | Yes | Menandai apakah data hasil ekstraksi sudah dikonfirmasi manual oleh bendahara (OCR tidak selalu akurat) |
-| rawExtractedText | text | Optional | Teks mentah hasil OCR sebelum diparse ke field terstruktur — untuk audit/debug |
+| amount | decimal | Yes | |
+| description | text | Optional | Hasil OCR/parsing, bisa berantakan |
+| transactionDate | date | Optional | Tanggal transaksi jika berhasil diekstrak |
+| donorId | reference ke Donor | Optional | |
+| isVerified | boolean, default false | Yes | Menandai apakah data hasil ekstraksi sudah dikonfirmasi manual — data yang belum diverifikasi tidak dihitung dalam dashboard V4 |
+| rawExtractedText | text | Optional | Teks mentah hasil ekstraksi, untuk audit/debug |
 
-### Donor (Donatur) — BARU untuk V4
+### Donor (Donatur) — Direncanakan V4
 
 | Field | Type | Required | Catatan |
 |---|---|---|---|
 | id | identifier | Yes | |
 | name | text | Yes | |
-| contact | text | Optional | Nomor HP/alamat, jika tersedia dari data laporan |
-| totalContribution | decimal (computed/cached) | — | Bisa dihitung on-the-fly dari sum(Transaction), atau di-cache untuk performa — keputusan teknis di V4 |
+| contact | text | Optional | |
+| totalContribution | decimal (computed/cached) | — | Keputusan teknis (on-the-fly vs cache) diambil saat implementasi V4 |
 
-## Relationships (Baru)
+## Relationships
 
 ```
 User
- ├── Report (satu user mengunggah banyak laporan)
+ └── Report (satu user mengunggah banyak laporan)
 
 Report
  ├── Attachment (satu laporan punya banyak lampiran file)
@@ -87,14 +84,15 @@ Donor
  └── Transaction (satu donatur bisa muncul di banyak transaksi/laporan)
 ```
 
-## Database Rules (Baru/Direvisi)
+## Database Rules
 
-- Satu `Report` wajib punya minimal 1 `Attachment` (tidak boleh laporan kosong tanpa file)
-- `Attachment.extractionStatus` dimulai dari `pending`, diproses asinkron (tidak blocking saat upload), diupdate ke `done`/`failed`
-- `Transaction` yang `isVerified = false` **tidak** dihitung dalam kalkulasi tren/dashboard di V4, sampai dikonfirmasi manual — supaya data OCR yang salah tidak merusak laporan
-- `Donor` dicocokkan berdasarkan nama (fuzzy matching sederhana di awal), bisa digabung manual oleh bendahara jika ada duplikat/typo
+- Satu `Report` wajib punya minimal 1 `Attachment`
+- `reportDate` harus hari Jumat, dan tidak boleh duplikat antar laporan
+- `year`, `month`, `weekOfMonth` selalu diturunkan dari `reportDate`, tidak diinput manual
+- `Attachment.extractionStatus` (V3) dimulai dari `pending`, diproses asinkron, diupdate ke `done`/`failed`
+- `Transaction` (V3) yang `isVerified = false` tidak dihitung dalam kalkulasi tren/dashboard di V4
+- `Donor` (V4) dicocokkan berdasarkan nama (fuzzy matching sederhana), bisa digabung manual oleh bendahara jika ada duplikat/typo
 
 ## Notes
 
-- Perubahan terbesar dari V1: `Report` tidak lagi langsung menyimpan file, tapi jadi "wadah" untuk banyak `Attachment` dan `Transaction`
-- Struktur ini disengaja modular per fase — V2 hanya butuh `Attachment`, V3 baru butuh `Transaction`, V4 baru butuh `Donor` — supaya tidak perlu migrasi besar ulang tiap fase, cukup tambah tabel baru
+Struktur ini modular per fase — V2 hanya membutuhkan `Attachment`, V3 baru membutuhkan `Transaction`, V4 baru membutuhkan `Donor` — sehingga tidak perlu migrasi besar ulang tiap fase, cukup menambah tabel baru.
