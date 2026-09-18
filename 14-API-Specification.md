@@ -71,7 +71,7 @@ Daftar pengurus DKM — dipakai untuk dropdown "Diunggah oleh" di form Unggah La
 
 ### `GET /api/reports`
 
-List laporan, terkelompok Tahun → Bulan (untuk Arsip Laporan), atau hasil filter (untuk Cari Arsip). 
+List laporan, terkelompok Tahun → Bulan (untuk Arsip Laporan), atau hasil filter (untuk Cari Arsip).
 
 **Query params**
 
@@ -138,11 +138,15 @@ Unggah laporan baru dengan banyak file pendukung. `multipart/form-data`.
 | `uploadedById` | string (User id)    | Yes   | ID pengunggah (bendahara). |
 
 **Logika Transaksi (V2 Strict Rule):**
-1. API harus mengekstrak semua file dari *form data*.
-2. Gunakan `Promise.all` untuk mengunggah seluruh *file* secara paralel ke bucket **Supabase Storage**.
-3. Jika *semua* unggahan Supabase berhasil, susun array data lampiran (URL, nama asli, ukuran, tipe).
-4. Gunakan `prisma.$transaction` untuk melakukan *insert* ke tabel `Report` DAN `Attachment` secara atomik di **Vercel Postgres**.
-5. Jika salah satu unggahan ke Supabase gagal, batalkan seluruh proses dan jangan buat record di database.
+1. API harus mengekstrak semua file dari *form data* dan memvalidasi tipe/ukuran tiap file.
+2. Cek duplikat: pastikan belum ada `Report` dengan `reportDate` yang sama — jika sudah ada, tolak di awal (sebelum upload apa pun dimulai) dengan status `409`.
+3. Gunakan `Promise.all` untuk mengunggah seluruh *file* secara paralel ke bucket **Supabase Storage**.
+4. Jika *semua* unggahan Supabase berhasil, susun array data lampiran (URL, nama asli, ukuran, tipe).
+5. Gunakan `prisma.$transaction` untuk melakukan *insert* ke tabel `Report` DAN `Attachment` secara atomik di **Vercel Postgres**.
+6. **Jika salah satu unggahan ke Supabase gagal:**
+   - Hapus (`storage.remove()`) semua file yang **sudah terlanjur berhasil** diupload di langkah 3 pada percobaan yang sama, agar tidak menyisakan file "yatim" (tidak punya `Attachment` terkait) di storage.
+   - Batalkan seluruh proses, jangan buat record apa pun di database.
+7. **Jika insert ke database (langkah 5) gagal** setelah upload storage berhasil (kasus langka, misal koneksi database terputus): hapus juga semua file yang sudah terupload di langkah 3, karena `prisma.$transaction` sudah otomatis rollback sisi database — storage harus disinkronkan manual (dibersihkan) karena berada di sistem terpisah dan tidak ikut ter-rollback otomatis.
 
 **Response 201**
 
@@ -168,7 +172,13 @@ Unggah laporan baru dengan banyak file pendukung. `multipart/form-data`.
 { "error": "Tipe file tidak didukung atau ukuran terlalu besar." }
 ```
 
-**Response 500** (Gagal transaksi Supabase/Prisma)
+**Response 409** (Duplikat tanggal — dicek di awal, sebelum proses upload dimulai)
+
+```json
+{ "error": "Laporan untuk tanggal tersebut sudah tersimpan" }
+```
+
+**Response 500** (Gagal transaksi Supabase/Prisma — file yang sempat terupload sudah dibersihkan otomatis sesuai langkah 6/7)
 
 ```json
 { "error": "Gagal menyimpan lampiran. Silakan coba lagi." }
