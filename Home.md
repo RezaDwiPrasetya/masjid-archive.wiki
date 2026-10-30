@@ -8,9 +8,9 @@
 Membantu DKM Masjid Al-Luqman (dan pengurus masjid sejenis) menjaga arsip laporan keuangan tetap aman, mudah dicari, dan tidak bergantung pada buku fisik yang rentan hilang atau rusak — tanpa mengubah cara bendahara bekerja sehari-hari.
 
 ### Current Status
-- Phase: Product Discovery selesai → masuk Prototyping
-- Version: 0.1.0
-- Last Updated: 2026-08-19
+- Phase: Produksi / Feature-Complete (Fase V17 - Solid Top Navbar & 3-Month Archive Grid)
+- Version: 0.17.0
+- Last Updated: 2026-10-30
 
 ### Quick Navigation
 1. [Product Plan](01-Product-Plan)
@@ -36,3 +36,7 @@ Membantu DKM Masjid Al-Luqman (dan pengurus masjid sejenis) menjaga arsip lapora
 | Product/UX | Reza |
 | Engineer | Reza |
 | Mentor PKL | PT Gothru Media Indonesia |
+
+### Additional Documentation
+- [Context Handoff](CONTEXT-HANDOFF)
+- [Panduan Pengguna](PANDUAN-PENGGUNA)
